@@ -14,6 +14,8 @@ import SearchBar from "../components/SearchBar";
 
 
 const Dashboard = () => {
+  const [sortBy, setSortBy] =
+  useState("latest");
 const [statusFilter, setStatusFilter] =
   useState("All");
 
@@ -110,6 +112,28 @@ const handleEdit = (lead) => {
   setEditingLead(lead);
 };
 
+const filteredLeads =
+  statusFilter === "All"
+    ? leads
+    : leads.filter(
+        (lead) =>
+          lead.status === statusFilter
+      );
+const sortedLeads = [...filteredLeads];
+
+if (sortBy === "name") {
+  sortedLeads.sort((a, b) =>
+    a.name.localeCompare(b.name)
+  );
+}
+
+if (sortBy === "latest") {
+  sortedLeads.sort(
+    (a, b) =>
+      new Date(b.createdDate) -
+      new Date(a.createdDate)
+  );
+}
 
 const totalLeads = leads.length;
 
@@ -129,13 +153,7 @@ const lostLeads = leads.filter(
   (lead) => lead.status === "Lost"
 ).length;
 
-const filteredLeads =
-  statusFilter === "All"
-    ? leads
-    : leads.filter(
-        (lead) =>
-          lead.status === statusFilter
-      );
+
 const lastLeadIndex =
   currentPage * leadsPerPage;
 
@@ -143,7 +161,7 @@ const firstLeadIndex =
   lastLeadIndex - leadsPerPage;
 
 const currentLeads =
-  filteredLeads.slice(
+  sortedLeads.slice(
     firstLeadIndex,
     lastLeadIndex
   );
@@ -230,7 +248,22 @@ const totalPages =
     <h3>Lost</h3>
     <p>{lostLeads}</p>
   </div>
-</div>     
+</div>   
+
+<select
+  value={sortBy}
+  onChange={(e) =>
+    setSortBy(e.target.value)
+  }
+>
+  <option value="latest">
+    Latest First
+  </option>
+
+  <option value="name">
+    Name A-Z
+  </option>
+</select>
     <LeadTable
   leads={currentLeads}
   onDelete={handleDelete}
